@@ -1,10 +1,12 @@
 def add_assignment(assignments, subject, title, deadline):
-    assignments.append({
-        "subject": subject,
-        "title": title,
-        "deadline": deadline,
-        "done": False,
-    })
+    assignments.append(
+        {
+            "subject": subject,
+            "title": title,
+            "deadline": deadline,
+            "done": False,
+        }
+    )
 
 
 def list_assignments(assignments):
@@ -13,7 +15,9 @@ def list_assignments(assignments):
     output = ""
     for i, a in enumerate(assignments):
         mark = "X" if a["done"] else " "
-        output += f"{i}. [{mark}] {a['subject']}: {a['title']} (срок: {a['deadline']})\n"
+        output += (
+            f"{i}. [{mark}] {a['subject']}: {a['title']} (срок: {a['deadline']})\n"
+        )
     return output
 
 

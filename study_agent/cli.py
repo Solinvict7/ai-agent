@@ -1,6 +1,5 @@
 from study_agent.agent import add_assignment, list_assignments, mark_done
 
-
 HELP_TEXT = """Доступные команды:
 add    - добавить задание (формат: add <предмет> <название> <срок>)
 list   - показать список заданий
