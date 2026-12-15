@@ -13,16 +13,16 @@ def run_cli() -> None:
 
     while True:
         try:
-            command = input("> ").strip().lower()
+            raw = input("> ").strip()
         except EOFError:
             print("\nGoodbye!")
             break
 
-        if not command:
+        if not raw:
             continue
 
-        parts = command.split(maxsplit=3)
-        action = parts[0]
+        parts = raw.split(maxsplit=3)
+        action = parts[0].lower()
 
         if action == "add":
             if len(parts) < 4:
@@ -36,7 +36,7 @@ def run_cli() -> None:
             print(list_assignments(assignments))
 
         elif action == "done":
-            if len(parts) < 2:
+            if len(parts) != 2:
                 print("Ошибка: формат команды done <номер>")
                 continue
             try:
