@@ -7,3 +7,9 @@ build/
 venv/
 .env
 *.log
+data/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
