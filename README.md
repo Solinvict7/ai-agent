@@ -8,7 +8,7 @@
 - **Язык**: Python 3.14
 - **Среда выполнения**: CPython
 - **Менеджер зависимостей**: pip
-- **Библиотеки**: pytest, pytest-cov, ruff
+- **Библиотеки**: httpx, pytest, pytest-cov, ruff
 - **Хранение данных**: JSON-файл `data/assignments.json`
 - **Тесты**: pytest, pytest-cov
 - **Отладчик**: встроенный отладчик VS Code
@@ -17,29 +17,59 @@
 
 ## Подготовка окружения
 
+Команды написаны для Git Bash в Windows, запускать из корня проекта.
+
 ```bash
 py -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
 ```
 
 ## Запуск
 
 ```bash
-py -m study_agent.main
+winpty python -m study_agent.main
 ```
+
+`winpty` нужен, чтобы ввод нормально работал в окне Git Bash.
 
 ## Команды приложения
 
 - `add <предмет> <название> <срок>` — добавить задание
 - `list` — показать список заданий и статусы
 - `done <номер>` — отметить задание выполненным
+- `book <название>` — найти книгу по названию
 - `help` — показать справку
 - `exit` — штатное завершение программы
 
-## Штатное завершение
+## Поиск книг
 
-Введите команду `exit`. Программа выведет "Goodbye!" и завершится.
+Команда `book` ищет книги в [Open Library](https://openlibrary.org/dev/docs/api/search),
+чтобы можно было быстро подобрать литературу по предмету. Ключ для API не
+нужен, но нужен интернет.
+
+Программа отправляет запрос `GET https://openlibrary.org/search.json` с
+параметрами:
+
+- `title` — название, которое ввёл пользователь;
+- `fields` — нужные поля: `title,author_name,first_publish_year`;
+- `limit` — не больше 3 книг.
+
+Таймаут — 10 секунд, TLS-сертификат проверяется.
+
+Пример вызова и ожидаемый результат (каталог пополняется, поэтому список
+может отличаться):
+
+```
+> book python crash course
+Найденные книги:
+1. Python Crash Course, 2nd Edition — Eric Matthes (2019)
+2. Python Crash Course, 3rd Edition — Eric Matthes (2022)
+3. Python crash course — Eric Matthes (2015)
+```
+
+Если сервис не отвечает, вернул ошибку или неожиданные данные, программа
+пишет об этом и ждёт следующую команду. Найденные книги не сохраняются.
 
 ## Хранение данных
 
@@ -85,7 +115,8 @@ pytest --cov --cov-report=term-missing
 
 Покрытие считается по строкам пакета `study_agent`. Интерфейс (`cli.py`,
 `main.py`) исключён в `pyproject.toml`. Тесты хранилища используют временные
-каталоги и не затрагивают пользовательские данные.
+каталоги и не затрагивают пользовательские данные. В тестах поиска книг вместо
+сети используется `httpx.MockTransport`, поэтому интернет для них не нужен.
 
 ## Проверки качества кода
 
