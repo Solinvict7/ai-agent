@@ -1,6 +1,9 @@
 from pathlib import Path
 
+import httpx
+
 from study_agent.agent import add_assignment, list_assignments, mark_done
+from study_agent.books import BookSearchError, format_books, search_books
 from study_agent.storage import (
     StorageError,
     get_storage_path,
@@ -12,6 +15,7 @@ HELP_TEXT = """Доступные команды:
 add    - добавить задание (формат: add <предмет> <название> <срок>)
 list   - показать список заданий
 done   - отметить задание выполненным (формат: done <номер>)
+book   - найти книгу по названию (формат: book <название>)
 help   - показать справку
 exit   - выйти из программы"""
 
@@ -24,7 +28,14 @@ def save_changes(path: Path, assignments: list[dict]) -> None:
         print("Изменение пока есть только в памяти и может пропасть после выхода.")
 
 
-def run_cli() -> None:
+def show_books(client: httpx.Client, title: str) -> None:
+    try:
+        print(format_books(search_books(client, title)))
+    except BookSearchError as error:
+        print(f"Ошибка: {error}.")
+
+
+def run_cli(client: httpx.Client) -> None:
     path = get_storage_path()
     try:
         assignments = load_assignments(path)
@@ -74,6 +85,13 @@ def run_cli() -> None:
             print(mark_done(assignments, index))
             if 0 <= index < len(assignments):
                 save_changes(path, assignments)
+
+        elif action == "book":
+            words = raw.split(maxsplit=1)
+            if len(words) < 2:
+                print("Ошибка: формат команды book <название>")
+                continue
+            show_books(client, words[1])
 
         elif action == "help":
             print(HELP_TEXT)
