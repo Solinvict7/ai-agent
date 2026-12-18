@@ -4,6 +4,7 @@ import httpx
 
 from study_agent.agent import add_assignment, list_assignments, mark_done
 from study_agent.books import BookSearchError, format_books, search_books
+from study_agent.chat import ChatSession
 from study_agent.storage import (
     StorageError,
     get_storage_path,
@@ -16,6 +17,7 @@ add    - добавить задание (формат: add <предмет> <н
 list   - показать список заданий
 done   - отметить задание выполненным (формат: done <номер>)
 book   - найти книгу по названию (формат: book <название>)
+chat   - начать диалог с помощником на основе языковой модели
 help   - показать справку
 exit   - выйти из программы"""
 
@@ -35,7 +37,7 @@ def show_books(client: httpx.Client, title: str) -> None:
         print(f"Ошибка: {error}.")
 
 
-def run_cli(client: httpx.Client) -> None:
+def run_cli(client: httpx.Client, chat_session: ChatSession | None) -> None:
     path = get_storage_path()
     try:
         assignments = load_assignments(path)
@@ -92,6 +94,12 @@ def run_cli(client: httpx.Client) -> None:
                 print("Ошибка: формат команды book <название>")
                 continue
             show_books(client, words[1])
+
+        elif action == "chat":
+            if chat_session is None:
+                print("Чат недоступен: не заданы LLM_API_KEY и LLM_BASE_URL.")
+            else:
+                chat_session.run()
 
         elif action == "help":
             print(HELP_TEXT)
